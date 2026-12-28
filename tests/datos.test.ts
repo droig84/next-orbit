@@ -1,7 +1,7 @@
 import type { Sql } from "postgres";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { crearEdicion } from "@/lib/ediciones";
-import { leerEstacion, leerRanking } from "@/lib/estacion";
+import { contarInscritos, leerEstacion, leerRanking } from "@/lib/estacion";
 import { migrar } from "@/lib/migraciones";
 import { guardarParticipantes, leerCsv } from "@/lib/participantes";
 import { activar, agregar, conectarPrueba, reiniciar, vaciar } from "./base";
@@ -81,11 +81,15 @@ describe("ranking", () => {
     await completar(carla!.id, await publicar(sql, 2, 2000), 4.5);
     await sql`update participantes set activo = false where nombre = 'eva'`;
 
-    expect((await leerRanking(sql, edicion)).map((p) => [p.puesto, p.nombre, p.puntos])).toEqual([
-      [1, "carla", 3004.5],
-      [2, "bruno", 1000],
-      [3, "ana", 1000],
+    expect((await leerRanking(sql, edicion)).map((p) => [p.puesto, p.nombre, p.puntos, p.encendidos])).toEqual([
+      [1, "carla", 3004.5, 2],
+      [2, "bruno", 1000, 1],
+      [3, "ana", 1000, 1],
     ]);
+    // Al abrirse otra actividad, el módulo 2 de Carla deja de estar completo.
+    await publicar(sql, 2, 1000);
+    expect((await leerRanking(sql, edicion))[0]?.encendidos).toBe(1);
+    expect(await contarInscritos(sql, edicion)).toBe(4);
   });
 });
 

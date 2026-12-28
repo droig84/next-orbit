@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Marca } from "@/app/marca";
 import { db } from "@/lib/db";
 import { exigirEquipo } from "@/lib/sesion";
 import { formatearPuntos } from "@/lib/textos";
@@ -32,14 +33,14 @@ export default async function Panel({ searchParams }: PageProps<"/equipo">) {
   return (
     <>
       <header className="cabecera">
-        <span className="marca">{t.marca}</span>
-        <span className="seccion">{t.panel}</span>
-        <nav>
+        <div>
+          <Marca nombre={t.marca} />
+          <span className="seccion">{t.panel}</span>
           <span>{equipo.nombre}</span>
           <form action={accionSalirEquipo}>
             <button className="enlace">{t.salir}</button>
           </form>
-        </nav>
+        </div>
       </header>
       <main className="contenido panel">
         <div className="fila">

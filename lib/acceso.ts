@@ -1,7 +1,7 @@
 import type { Sql, TransactionSql } from "postgres";
 import { cifrarClave, mismoTexto, nuevoToken, sha256, verificarClave, verificarClaveOSenuelo } from "./claves";
 import type { Idioma } from "./idiomas";
-import { LARGO_MAXIMO_CLAVE, LARGO_MINIMO_CLAVE } from "./reglas-clave";
+import { LARGO_MAXIMO_CLAVE, LARGO_MINIMO_CLAVE, tieneLetraYNumero } from "./reglas-clave";
 
 export const DIAS_SESION = 30;
 const MAXIMO_INTENTOS = 10;
@@ -102,7 +102,7 @@ function revisarClave(clave: string, correo: string, claveInicial: string): Erro
   if (clave.length < LARGO_MINIMO_CLAVE) return "corta";
   if (clave.length > LARGO_MAXIMO_CLAVE) return "larga";
   if (normalizarCorreo(clave) === correo) return "es_correo";
-  if (!/\p{L}/u.test(clave) || !/\d/.test(clave)) return "simple";
+  if (!tieneLetraYNumero(clave)) return "simple";
   return null;
 }
 

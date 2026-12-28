@@ -1,23 +1,42 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
+import { LARGO_MINIMO_CLAVE, tieneLetraYNumero } from "@/lib/reglas-clave";
 import type { EstadoFormulario } from "./acciones";
 
 type Props = {
   accion: (estado: EstadoFormulario, formulario: FormData) => Promise<EstadoFormulario>;
-  textos: { nueva: string; repetida: string; requisito: string; enviando: string; boton: string };
-  largoMinimo: number;
+  textos: {
+    nueva: string;
+    repetida: string;
+    requisitos: { largo: string; mezcla: string; iguales: string };
+    enviando: string;
+    boton: string;
+  };
   /** Para un cambio de clave: pide también la actual y confirma en la misma página. */
   cambio?: { actual: string; guardada: string };
 };
 
-export function FormularioClave({ accion, textos, largoMinimo, cambio }: Props) {
+const VACIAS = { clave: "", repetida: "" };
+
+export function FormularioClave({ accion, textos, cambio }: Props) {
   const [estado, enviar, enviando] = useActionState(accion, {});
+  const [{ clave, repetida }, setEscritas] = useState(VACIAS);
+  const requisitos = [
+    { texto: textos.requisitos.largo, cumple: clave.length >= LARGO_MINIMO_CLAVE },
+    { texto: textos.requisitos.mezcla, cumple: tieneLetraYNumero(clave) },
+    { texto: textos.requisitos.iguales, cumple: clave !== "" && clave === repetida },
+  ];
   return (
-    <form action={enviar} className="formulario">
+    <form action={enviar} className="formulario" onReset={() => setEscritas(VACIAS)}>
       {cambio && estado.guardada && (
         <p className="aviso" role="status">
           {cambio.guardada}
+        </p>
+      )}
+      {estado.error && (
+        <p className="error" role="alert">
+          {estado.error}
         </p>
       )}
       {cambio && (
@@ -32,20 +51,28 @@ export function FormularioClave({ accion, textos, largoMinimo, cambio }: Props) 
         name="clave"
         type="password"
         autoComplete="new-password"
-        minLength={largoMinimo}
-        aria-describedby="requisito"
+        minLength={LARGO_MINIMO_CLAVE}
+        aria-describedby="requisitos"
+        onChange={({ target }) => setEscritas((previas) => ({ ...previas, clave: target.value }))}
         required
       />
-      <p id="requisito" className="detalle">
-        {textos.requisito}
-      </p>
       <label htmlFor="repetida">{textos.repetida}</label>
-      <input id="repetida" name="repetida" type="password" autoComplete="new-password" required />
-      {estado.error && (
-        <p className="error" role="alert">
-          {estado.error}
-        </p>
-      )}
+      <input
+        id="repetida"
+        name="repetida"
+        type="password"
+        autoComplete="new-password"
+        onChange={({ target }) => setEscritas((previas) => ({ ...previas, repetida: target.value }))}
+        required
+      />
+      <ul id="requisitos" className="requisitos">
+        {requisitos.map(({ texto, cumple }) => (
+          <li key={texto} className={cumple ? "cumple" : undefined}>
+            <span role="img" aria-label={cumple ? "✓" : "○"} />
+            {texto}
+          </li>
+        ))}
+      </ul>
       <button className="principal" disabled={enviando}>
         {enviando ? textos.enviando : textos.boton}
       </button>

@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
-import { LARGO_MINIMO_CLAVE } from "@/lib/reglas-clave";
 import { interfaz, sesionActual } from "@/lib/sesion";
+import { PantallaAcceso } from "../acceso";
 import { accionCrearClave, accionSalir } from "../acciones";
 import { FormularioClave } from "../formulario-clave";
 import { SelectorIdioma } from "../idioma";
@@ -10,23 +10,23 @@ export default async function CrearClave() {
   if (!sesion) redirect("/ingresar");
   if (!sesion.debeCrearClave) redirect("/");
   const { t } = await interfaz();
-  const { nueva, repetida, requisito, enviando } = t.clave;
+  const { nueva, repetida, requisitos, enviando } = t.clave;
   return (
-    <main className="acceso">
-      <section className="tarjeta">
-        <SelectorIdioma compacto />
-        <p className="marca">{t.marca}</p>
-        <h1>{t.crearClave.titulo}</h1>
-        <p className="detalle">{t.crearClave.intro}</p>
-        <FormularioClave
-          accion={accionCrearClave}
-          textos={{ nueva, repetida, requisito, enviando, boton: t.crearClave.boton }}
-          largoMinimo={LARGO_MINIMO_CLAVE}
-        />
-        <form action={accionSalir}>
-          <button className="enlace">{t.perfil.salir}</button>
-        </form>
-      </section>
-    </main>
+    <PantallaAcceso
+      marca={t.marca}
+      extra={<SelectorIdioma compacto />}
+      foto={{ edicion: t.ingresar.edicion, nota: t.ingresar.privado }}
+      pie={t.ingresar.sinAcceso}
+    >
+      <h1>{t.crearClave.titulo}</h1>
+      <p>{t.crearClave.intro}</p>
+      <FormularioClave
+        accion={accionCrearClave}
+        textos={{ nueva, repetida, requisitos, enviando, boton: t.crearClave.boton }}
+      />
+      <form action={accionSalir}>
+        <button className="enlace">{t.perfil.salir}</button>
+      </form>
+    </PantallaAcceso>
   );
 }

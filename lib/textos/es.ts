@@ -3,15 +3,26 @@ import { LARGO_MINIMO_CLAVE } from "../reglas-clave";
 export const es = {
   marca: "NEXT ORBIT",
   idioma: "Idioma",
-  menu: { estacion: "Estación", ranking: "Ranking", perfil: "Mi perfil" },
+  menu: { estacion: "Inicio", ranking: "Ranking", perfil: "Mi perfil" },
   ingresar: {
-    titulo: "Prepárate para el despegue",
-    correo: "Correo corporativo",
+    edicion: "Edición 2027",
+    privado: "Portal privado para la tripulación del programa.",
+    primeraVez: "¿Primera vez aquí?",
+    primeraVezDetalle: "Usuario: tu correo corporativo. Contraseña: la clave inicial que te entregó el equipo.",
+    titulo: "Ingresa a tu estación",
+    intro: "Este portal es solo para participantes del programa.",
+    correo: "Usuario",
+    ejemplo: "Tu correo corporativo",
     clave: "Contraseña",
+    mostrar: "Mostrar",
+    ocultar: "Ocultar",
+    recordar: "Mantener mi sesión iniciada",
     boton: "Ingresar",
     enviando: "Ingresando…",
-    ayuda:
-      "¿Primera vez aquí? Usa la clave inicial que te entregó el equipo. Si olvidaste tu contraseña, pídele al equipo que la restablezca.",
+    olvido: "Olvidé mi contraseña",
+    olvidoDetalle:
+      "En este programa la contraseña la restablece el equipo. Escribe a tu coordinación local con tu nombre y país. Te daremos de nuevo la clave inicial y la cambiarás al entrar.",
+    sinAcceso: "¿Sin acceso? Escribe a tu coordinación local.",
     errores: {
       credenciales: "El correo o la contraseña no coinciden. Revísalos e intenta otra vez.",
       demasiados_intentos: "Hubo demasiados intentos con este correo. Espera 15 minutos o pide ayuda al equipo.",
@@ -20,7 +31,11 @@ export const es = {
   clave: {
     nueva: "Contraseña nueva",
     repetida: "Repite la contraseña nueva",
-    requisito: `Al menos ${LARGO_MINIMO_CLAVE} caracteres, con una letra y un número.`,
+    requisitos: {
+      largo: `Al menos ${LARGO_MINIMO_CLAVE} caracteres`,
+      mezcla: "Una letra y un número",
+      iguales: "Ambas coinciden",
+    },
     enviando: "Guardando…",
     errores: {
       distintas: "Las contraseñas no coinciden.",
@@ -37,8 +52,8 @@ export const es = {
   },
   crearClave: {
     titulo: "Crea tu contraseña",
-    intro: "Es tu primera misión: al guardarla enciendes el módulo 1 de tu estación.",
-    boton: "Guardar y encender el módulo 1",
+    intro: "Entraste con la clave inicial. Cámbiala por una solo tuya: es tu primera actividad y enciende el módulo 1.",
+    boton: "Guardar contraseña",
   },
   perfil: {
     datos: "Tus datos vienen de la base del programa. Si algo está mal, avísale a tu coordinación local.",
@@ -52,16 +67,34 @@ export const es = {
     salir: "Cerrar sesión",
   },
   estacion: {
+    centro: "Centro de misión",
     saludo: (nombre: string) => `Hola, ${nombre}`,
-    bienvenida: "¡Módulo 1 encendido! Tu estación ya está en órbita.",
+    encendido: "Módulo 1 encendido",
+    bienvenida: (nombre: string) => `¡Te damos la bienvenida a bordo, ${nombre}!`,
+    bienvenidaDetalle:
+      "Creaste tu contraseña y encendiste el primer módulo de tu estación. Ya apareces en el ranking.",
+    portada: "Tu próxima misión comienza aquí.",
+    portadaInicio: (restantes: number) =>
+      `Ya encendiste el módulo 1 al crear tu contraseña. En marzo se abren los otros ${restantes}: enciéndelos y suma tu avance al de toda la tripulación.`,
+    portadaAvance: (n: number, total: number) =>
+      `Llevas ${n} de ${total} módulos encendidos. Sigue sumando tu avance al de toda la tripulación.`,
+    verRanking: "Ver el ranking",
+    verEstacion: "Ver mi estación",
     titulo: "Tu estación",
     leyenda: "Colores del mapa",
     descripcion: (n: number, total: number) => `Mapa de la estación con ${n} de ${total} módulos encendidos`,
-    encendidos: (n: number, total: number) => `${n} de ${total} módulos encendidos`,
     modulo: (posicion: number) => `Módulo ${posicion}`,
-    avance: (hechas: number, total: number) => `${hechas} de ${total}`,
+    avance: (hechas: number, total: number) => `${hechas} de ${total} actividades`,
     puntos: "Puntos",
-    puesto: "Puesto",
+    puesto: "En el ranking",
+    modulos: "Módulos encendidos",
+    aBordo: "Tripulación a bordo",
+    aBordoDetalle: (n: number, total: number) => `Ya entraron ${n} de ${total} participantes.`,
+    misiones: "Tu misión activa",
+    proximas: "Próximas misiones · marzo",
+    proximasDetalle: (desde: number, hasta: number) =>
+      `Los módulos ${desde} a ${hasta} se abren en marzo: encuestas, trivias y fotos que subes desde la actividad.`,
+    tuPuesto: (puesto: number, total: number) => `Vas #${puesto} de ${total}`,
     estados: {
       encendido: "Encendido",
       en_progreso: "En progreso",
@@ -70,13 +103,13 @@ export const es = {
     },
   },
   ranking: {
-    titulo: "Ranking",
-    intro: "Si hay empate, va primero quien ingresó antes.",
-    puesto: "Puesto",
-    nombre: "Nombre",
-    pais: "País",
-    puntos: "Puntos",
-    tu: "Tú",
+    titulo: "Ranking general",
+    intro: "Se actualiza con cada actividad completada.",
+    empates: "Los empates se ordenan por quién entró primero a la plataforma.",
+    completo: "Ver ranking completo",
+    ingreso: (momento: string) => `ingresó ${momento}`,
+    modulos: (n: number, total: number) => `${n}/${total} módulos`,
+    tu: "tú",
   },
 };
 
