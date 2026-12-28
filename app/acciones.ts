@@ -34,7 +34,7 @@ export async function accionIngresar(_: EstadoFormulario, formulario: FormData):
   // Lo elegido en la pantalla de ingreso reemplaza lo guardado antes en el perfil.
   const idioma = await leerIdiomaElegido();
   if (idioma) await guardarIdioma(db(), resultado.participanteId, idioma);
-  await guardarToken(resultado.token);
+  await guardarToken(resultado.token, campo(formulario, "recordar") !== "");
   redirect(resultado.debeCrearClave ? "/crear-clave" : "/");
 }
 

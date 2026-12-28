@@ -16,6 +16,8 @@ export type Puesto = {
   nombre: string;
   pais: string | null;
   puntos: number;
+  ingreso: Date;
+  encendidos: number;
 };
 
 export function estadoModulo(actividades: number, completadas: number): EstadoModulo {
@@ -49,9 +51,35 @@ export async function leerRanking(sql: Sql, edicionId: string): Promise<Puesto[]
       left join actividades a on a.id = c.actividad_id
       where i.edicion_id = ${edicionId} and i.activada_en is not null
       group by i.id, p.id
+    ), publicadas as (
+      select id, modulo_id, count(*) over (partition by modulo_id) as del_modulo
+      from actividades
+      where edicion_id = ${edicionId} and publicada_en <= now()
+    ), encendidos as (
+      select inscripcion_id, count(*) as cantidad
+      from (
+        select c.inscripcion_id
+        from completaciones c
+        join publicadas a on a.id = c.actividad_id
+        group by c.inscripcion_id, a.modulo_id, a.del_modulo
+        having count(*) = a.del_modulo
+      ) modulos_completos
+      group by inscripcion_id
     )
     select (row_number() over (order by puntos desc, activada_en, id))::int as puesto,
-      id as "inscripcionId", nombre, pais, puntos::float8 as puntos
+      id as "inscripcionId", nombre, pais, puntos::float8 as puntos,
+      activada_en as ingreso, coalesce(encendidos.cantidad, 0)::int as encendidos
     from totales
+    left join encendidos on encendidos.inscripcion_id = totales.id
     order by puesto`;
+}
+
+/** Personas activas inscritas, hayan ingresado o no. */
+export async function contarInscritos(sql: Sql, edicionId: string): Promise<number> {
+  const [fila] = await sql<{ total: number }[]>`
+    select count(*)::int as total
+    from inscripciones i
+    join participantes p on p.id = i.participante_id and p.activo
+    where i.edicion_id = ${edicionId}`;
+  return fila!.total;
 }

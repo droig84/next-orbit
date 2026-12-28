@@ -4,15 +4,26 @@ import type { Textos } from "./es";
 export const en: Textos = {
   marca: "NEXT ORBIT",
   idioma: "Language",
-  menu: { estacion: "Station", ranking: "Ranking", perfil: "My profile" },
+  menu: { estacion: "Home", ranking: "Ranking", perfil: "My profile" },
   ingresar: {
-    titulo: "Get ready for liftoff",
-    correo: "Work email",
+    edicion: "2027 edition",
+    privado: "Private portal for the program crew.",
+    primeraVez: "First time here?",
+    primeraVezDetalle: "Username: your work email. Password: the starting password the team gave you.",
+    titulo: "Log in to your station",
+    intro: "This portal is only for program participants.",
+    correo: "Username",
+    ejemplo: "Your work email",
     clave: "Password",
+    mostrar: "Show",
+    ocultar: "Hide",
+    recordar: "Keep me logged in",
     boton: "Log in",
     enviando: "Logging in…",
-    ayuda:
-      "First time here? Use the starting password the team gave you. If you forgot your password, ask the team to reset it.",
+    olvido: "Forgot my password",
+    olvidoDetalle:
+      "In this program the team resets passwords. Write to your local coordinator with your name and country. You’ll get the starting password again and change it when you log in.",
+    sinAcceso: "No access? Contact your local coordinator.",
     errores: {
       credenciales: "That email and password don’t match. Check them and try again.",
       demasiados_intentos: "Too many attempts with this email. Wait 15 minutes or ask the team for help.",
@@ -21,7 +32,11 @@ export const en: Textos = {
   clave: {
     nueva: "New password",
     repetida: "Repeat new password",
-    requisito: `At least ${LARGO_MINIMO_CLAVE} characters, with a letter and a number.`,
+    requisitos: {
+      largo: `At least ${LARGO_MINIMO_CLAVE} characters`,
+      mezcla: "A letter and a number",
+      iguales: "Both match",
+    },
     enviando: "Saving…",
     errores: {
       distintas: "The passwords don’t match.",
@@ -38,8 +53,9 @@ export const en: Textos = {
   },
   crearClave: {
     titulo: "Create your password",
-    intro: "It’s your first mission: saving it lights up module 1 of your station.",
-    boton: "Save and light up module 1",
+    intro:
+      "You logged in with the starting password. Change it to one of your own: it’s your first activity and lights up module 1.",
+    boton: "Save password",
   },
   perfil: {
     datos: "Your details come from the program list. If anything is wrong, tell your local coordinator.",
@@ -53,16 +69,34 @@ export const en: Textos = {
     salir: "Log out",
   },
   estacion: {
+    centro: "Mission control",
     saludo: (nombre) => `Hi, ${nombre}`,
-    bienvenida: "Module 1 is lit! Your station is now in orbit.",
+    encendido: "Module 1 lit",
+    bienvenida: (nombre) => `Welcome aboard, ${nombre}!`,
+    bienvenidaDetalle:
+      "You created your password and lit the first module of your station. You’re now on the ranking.",
+    portada: "Your next mission starts here.",
+    portadaInicio: (restantes) =>
+      `You already lit module 1 by creating your password. The other ${restantes} open in March: light them up and add your progress to the whole crew’s.`,
+    portadaAvance: (n, total) =>
+      `You have ${n} of ${total} modules lit. Keep adding your progress to the whole crew’s.`,
+    verRanking: "See the ranking",
+    verEstacion: "See my station",
     titulo: "Your station",
     leyenda: "Map colors",
     descripcion: (n, total) => `Station map with ${n} of ${total} modules lit`,
-    encendidos: (n, total) => `${n} of ${total} modules lit`,
     modulo: (posicion) => `Module ${posicion}`,
-    avance: (hechas, total) => `${hechas} of ${total}`,
+    avance: (hechas, total) => `${hechas} of ${total} activities`,
     puntos: "Points",
-    puesto: "Rank",
+    puesto: "In the ranking",
+    modulos: "Modules lit",
+    aBordo: "Crew on board",
+    aBordoDetalle: (n, total) => `${n} of ${total} participants have logged in.`,
+    misiones: "Your active mission",
+    proximas: "Next missions · March",
+    proximasDetalle: (desde, hasta) =>
+      `Modules ${desde} to ${hasta} open in March: surveys, trivia and photos you upload from the activity.`,
+    tuPuesto: (puesto, total) => `You’re #${puesto} of ${total}`,
     estados: {
       encendido: "Lit",
       en_progreso: "In progress",
@@ -71,12 +105,12 @@ export const en: Textos = {
     },
   },
   ranking: {
-    titulo: "Ranking",
-    intro: "If there’s a tie, whoever joined first goes ahead.",
-    puesto: "Rank",
-    nombre: "Name",
-    pais: "Country",
-    puntos: "Points",
-    tu: "You",
+    titulo: "Overall ranking",
+    intro: "Updates with every completed activity.",
+    empates: "Ties are ordered by who logged in first.",
+    completo: "See full ranking",
+    ingreso: (momento) => `joined ${momento}`,
+    modulos: (n, total) => `${n}/${total} modules`,
+    tu: "you",
   },
 };

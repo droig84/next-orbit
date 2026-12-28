@@ -15,13 +15,28 @@ export async function leerToken(): Promise<string | undefined> {
   return (await cookies()).get(COOKIE)?.value;
 }
 
-export async function guardarToken(token: string): Promise<void> {
-  (await cookies()).set(COOKIE, token, {
+const COOKIE_BREVE = "orbit_sesion_breve";
+
+/** Sin `recordar`, la sesión se olvida al cerrar el navegador. Al cambiar la clave se respeta lo elegido al ingresar. */
+export async function guardarToken(token: string, recordar?: boolean): Promise<void> {
+  const galletas = await cookies();
+  const breve = recordar === undefined ? galletas.has(COOKIE_BREVE) : !recordar;
+  if (breve) {
+    galletas.set(COOKIE_BREVE, "1", {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      path: "/",
+    });
+  } else {
+    galletas.delete(COOKIE_BREVE);
+  }
+  galletas.set(COOKIE, token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
     path: "/",
-    maxAge: DIAS_SESION * 24 * 60 * 60,
+    maxAge: breve ? undefined : DIAS_SESION * 24 * 60 * 60,
   });
 }
 

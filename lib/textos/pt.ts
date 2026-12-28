@@ -4,15 +4,26 @@ import type { Textos } from "./es";
 export const pt: Textos = {
   marca: "NEXT ORBIT",
   idioma: "Idioma",
-  menu: { estacion: "Estação", ranking: "Ranking", perfil: "Meu perfil" },
+  menu: { estacion: "Início", ranking: "Ranking", perfil: "Meu perfil" },
   ingresar: {
-    titulo: "Prepare-se para a decolagem",
-    correo: "E-mail corporativo",
+    edicion: "Edição 2027",
+    privado: "Portal privado para a tripulação do programa.",
+    primeraVez: "Primeira vez aqui?",
+    primeraVezDetalle: "Usuário: seu e-mail corporativo. Senha: a senha inicial que a equipe entregou.",
+    titulo: "Entre na sua estação",
+    intro: "Este portal é exclusivo para participantes do programa.",
+    correo: "Usuário",
+    ejemplo: "Seu e-mail corporativo",
     clave: "Senha",
+    mostrar: "Mostrar",
+    ocultar: "Ocultar",
+    recordar: "Manter minha sessão iniciada",
     boton: "Entrar",
     enviando: "Entrando…",
-    ayuda:
-      "Primeira vez aqui? Use a senha inicial que a equipe entregou. Se esqueceu sua senha, peça à equipe para redefini-la.",
+    olvido: "Esqueci minha senha",
+    olvidoDetalle:
+      "Neste programa a senha é redefinida pela equipe. Escreva para sua coordenação local com seu nome e país. Você receberá de novo a senha inicial e vai trocá-la ao entrar.",
+    sinAcceso: "Sem acesso? Fale com sua coordenação local.",
     errores: {
       credenciales: "O e-mail ou a senha não conferem. Verifique e tente de novo.",
       demasiados_intentos: "Houve muitas tentativas com este e-mail. Espere 15 minutos ou peça ajuda à equipe.",
@@ -21,7 +32,11 @@ export const pt: Textos = {
   clave: {
     nueva: "Nova senha",
     repetida: "Repita a nova senha",
-    requisito: `Pelo menos ${LARGO_MINIMO_CLAVE} caracteres, com uma letra e um número.`,
+    requisitos: {
+      largo: `Pelo menos ${LARGO_MINIMO_CLAVE} caracteres`,
+      mezcla: "Uma letra e um número",
+      iguales: "As duas são iguais",
+    },
     enviando: "Salvando…",
     errores: {
       distintas: "As senhas não são iguais.",
@@ -38,8 +53,8 @@ export const pt: Textos = {
   },
   crearClave: {
     titulo: "Crie sua senha",
-    intro: "É a sua primeira missão: ao salvá-la, você acende o módulo 1 da sua estação.",
-    boton: "Salvar e acender o módulo 1",
+    intro: "Você entrou com a senha inicial. Troque por uma só sua: é sua primeira atividade e acende o módulo 1.",
+    boton: "Salvar senha",
   },
   perfil: {
     datos: "Seus dados vêm da base do programa. Se algo estiver errado, avise sua coordenação local.",
@@ -53,16 +68,33 @@ export const pt: Textos = {
     salir: "Sair",
   },
   estacion: {
+    centro: "Centro de missão",
     saludo: (nombre) => `Olá, ${nombre}`,
-    bienvenida: "Módulo 1 aceso! Sua estação já está em órbita.",
+    encendido: "Módulo 1 aceso",
+    bienvenida: (nombre) => `Boas-vindas a bordo, ${nombre}!`,
+    bienvenidaDetalle: "Você criou sua senha e acendeu o primeiro módulo da sua estação. Você já aparece no ranking.",
+    portada: "Sua próxima missão começa aqui.",
+    portadaInicio: (restantes) =>
+      `Você já acendeu o módulo 1 ao criar sua senha. Em março abrem os outros ${restantes}: acenda-os e some seu avanço ao de toda a tripulação.`,
+    portadaAvance: (n, total) =>
+      `Você tem ${n} de ${total} módulos acesos. Continue somando seu avanço ao de toda a tripulação.`,
+    verRanking: "Ver o ranking",
+    verEstacion: "Ver minha estação",
     titulo: "Sua estação",
     leyenda: "Cores do mapa",
     descripcion: (n, total) => `Mapa da estação com ${n} de ${total} módulos acesos`,
-    encendidos: (n, total) => `${n} de ${total} módulos acesos`,
     modulo: (posicion) => `Módulo ${posicion}`,
-    avance: (hechas, total) => `${hechas} de ${total}`,
+    avance: (hechas, total) => `${hechas} de ${total} atividades`,
     puntos: "Pontos",
-    puesto: "Posição",
+    puesto: "No ranking",
+    modulos: "Módulos acesos",
+    aBordo: "Tripulação a bordo",
+    aBordoDetalle: (n, total) => `Já entraram ${n} de ${total} participantes.`,
+    misiones: "Sua missão ativa",
+    proximas: "Próximas missões · março",
+    proximasDetalle: (desde, hasta) =>
+      `Os módulos ${desde} a ${hasta} abrem em março: pesquisas, quizzes e fotos que você envia pela atividade.`,
+    tuPuesto: (puesto, total) => `Você está em #${puesto} de ${total}`,
     estados: {
       encendido: "Aceso",
       en_progreso: "Em andamento",
@@ -71,12 +103,12 @@ export const pt: Textos = {
     },
   },
   ranking: {
-    titulo: "Ranking",
-    intro: "Em caso de empate, fica na frente quem entrou primeiro.",
-    puesto: "Posição",
-    nombre: "Nome",
-    pais: "País",
-    puntos: "Pontos",
-    tu: "Você",
+    titulo: "Ranking geral",
+    intro: "Atualizado a cada atividade concluída.",
+    empates: "Os empates são ordenados por quem entrou primeiro na plataforma.",
+    completo: "Ver ranking completo",
+    ingreso: (momento) => `entrou ${momento}`,
+    modulos: (n, total) => `${n}/${total} módulos`,
+    tu: "você",
   },
 };
