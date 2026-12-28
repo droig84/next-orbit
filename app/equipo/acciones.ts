@@ -7,7 +7,7 @@ import { cerrarSesionEquipo, ingresarEquipo } from "@/lib/equipo";
 import { campo } from "@/lib/formularios";
 import { agregarParticipante } from "@/lib/participantes";
 import { borrarTokenEquipo, exigirEquipo, guardarTokenEquipo, leerTokenEquipo } from "@/lib/sesion";
-import { textos } from "@/lib/textos";
+import { textosEquipo } from "@/lib/textos/equipo";
 import { leerTripulacion } from "@/lib/tripulacion";
 import type { EstadoFormulario } from "../acciones";
 import { enlacePanel } from "./enlaces";
@@ -17,7 +17,7 @@ export type EstadoAlta = { error?: string; valores?: Record<"nombre" | "correo" 
 export async function accionIngresarEquipo(_: EstadoFormulario, formulario: FormData): Promise<EstadoFormulario> {
   const correo = campo(formulario, "correo");
   const resultado = await ingresarEquipo(db(), { correo, clave: campo(formulario, "clave") });
-  if (!resultado.ok) return { error: textos.ingresar.errores[resultado.error], correo };
+  if (!resultado.ok) return { error: textosEquipo.ingresar.errores[resultado.error], correo };
   await guardarTokenEquipo(resultado.token);
   redirect("/equipo");
 }
@@ -38,7 +38,7 @@ export async function accionAgregar(_: EstadoAlta, formulario: FormData): Promis
     pais: campo(formulario, "pais"),
   };
   const error = await agregarParticipante(db(), valores);
-  if (error) return { error: textos.equipo.alta.errores[error], valores };
+  if (error) return { error: textosEquipo.alta.errores[error], valores };
   const correo = normalizarCorreo(valores.correo);
   const agregada = (await leerTripulacion(db()))?.find((p) => p.correo === correo);
   redirect(enlacePanel({ aviso: "agregada", persona: agregada?.inscripcionId }));

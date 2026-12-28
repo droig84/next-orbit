@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { FormularioIngreso } from "@/app/ingresar/formulario";
 import { equipoActual } from "@/lib/sesion";
-import { textos } from "@/lib/textos";
+import { textosEquipo } from "@/lib/textos/equipo";
 import { accionIngresarEquipo } from "../acciones";
 
 export default async function IngresarEquipo() {
@@ -9,9 +9,9 @@ export default async function IngresarEquipo() {
   return (
     <main className="acceso">
       <section className="tarjeta">
-        <p className="marca">{textos.marca}</p>
-        <h1>{textos.equipo.ingresar.titulo}</h1>
-        <FormularioIngreso accion={accionIngresarEquipo} textos={{ ...textos.ingresar, ...textos.equipo.ingresar }} />
+        <p className="marca">{textosEquipo.marca}</p>
+        <h1>{textosEquipo.ingresar.titulo}</h1>
+        <FormularioIngreso accion={accionIngresarEquipo} textos={textosEquipo.ingresar} />
       </section>
     </main>
   );

@@ -1,12 +1,13 @@
 import { db } from "@/lib/db";
 import { leerRanking } from "@/lib/estacion";
-import { exigirSesion } from "@/lib/sesion";
-import { formatearPuntos, textos } from "@/lib/textos";
+import { exigirSesion, interfaz } from "@/lib/sesion";
+import { formatearPuntos } from "@/lib/textos";
 import { Cabecera } from "../cabecera";
 
 export default async function Ranking() {
   const sesion = await exigirSesion();
   const ranking = await leerRanking(db(), sesion.edicionId);
+  const { idioma, t: textos } = await interfaz();
   const t = textos.ranking;
 
   return (
@@ -35,7 +36,7 @@ export default async function Ranking() {
                     {propia && <span className="tu">{t.tu}</span>}
                   </td>
                   <td>{fila.pais ?? ""}</td>
-                  <td>{formatearPuntos(fila.puntos)}</td>
+                  <td>{formatearPuntos(fila.puntos, idioma)}</td>
                 </tr>
               );
             })}

@@ -1,0 +1,82 @@
+import { LARGO_MINIMO_CLAVE } from "../reglas-clave";
+import type { Textos } from "./es";
+
+export const pt: Textos = {
+  marca: "NEXT ORBIT",
+  idioma: "Idioma",
+  menu: { estacion: "Estação", ranking: "Ranking", perfil: "Meu perfil" },
+  ingresar: {
+    titulo: "Prepare-se para a decolagem",
+    correo: "E-mail corporativo",
+    clave: "Senha",
+    boton: "Entrar",
+    enviando: "Entrando…",
+    ayuda:
+      "Primeira vez aqui? Use a senha inicial que a equipe entregou. Se esqueceu sua senha, peça à equipe para redefini-la.",
+    errores: {
+      credenciales: "O e-mail ou a senha não conferem. Verifique e tente de novo.",
+      demasiados_intentos: "Houve muitas tentativas com este e-mail. Espere 15 minutos ou peça ajuda à equipe.",
+    },
+  },
+  clave: {
+    nueva: "Nova senha",
+    repetida: "Repita a nova senha",
+    requisito: `Pelo menos ${LARGO_MINIMO_CLAVE} caracteres, com uma letra e um número.`,
+    enviando: "Salvando…",
+    errores: {
+      distintas: "As senhas não são iguais.",
+      corta: `A senha deve ter pelo menos ${LARGO_MINIMO_CLAVE} caracteres.`,
+      larga: "A senha é longa demais.",
+      simple: "A senha deve ter pelo menos uma letra e um número.",
+      es_inicial: "Escolha uma senha diferente da senha inicial.",
+      es_correo: "Escolha uma senha diferente do seu e-mail.",
+      ya_creada: "Esta conta já tem senha. Saia e entre com ela, ou peça à equipe para redefini-la.",
+      es_la_misma: "Escolha uma senha diferente da atual.",
+      actual_incorrecta: "A senha atual não está correta.",
+      demasiados_intentos: "Houve muitas tentativas. Espere 15 minutos ou peça ajuda à equipe.",
+    },
+  },
+  crearClave: {
+    titulo: "Crie sua senha",
+    intro: "É a sua primeira missão: ao salvá-la, você acende o módulo 1 da sua estação.",
+    boton: "Salvar e acender o módulo 1",
+  },
+  perfil: {
+    datos: "Seus dados vêm da base do programa. Se algo estiver errado, avise sua coordenação local.",
+    idioma: "Idioma da plataforma",
+    idiomaNota: "A mudança vale na hora em todo o portal.",
+    clave: "Trocar senha",
+    actual: "Senha atual",
+    boton: "Salvar senha",
+    guardada: "Senha atualizada. Encerramos suas outras sessões; use-a na próxima vez que entrar.",
+    olvido: "Não lembra a atual? Saia e peça à equipe para redefini-la para a senha inicial.",
+    salir: "Sair",
+  },
+  estacion: {
+    saludo: (nombre) => `Olá, ${nombre}`,
+    bienvenida: "Módulo 1 aceso! Sua estação já está em órbita.",
+    titulo: "Sua estação",
+    leyenda: "Cores do mapa",
+    descripcion: (n, total) => `Mapa da estação com ${n} de ${total} módulos acesos`,
+    encendidos: (n, total) => `${n} de ${total} módulos acesos`,
+    modulo: (posicion) => `Módulo ${posicion}`,
+    avance: (hechas, total) => `${hechas} de ${total}`,
+    puntos: "Pontos",
+    puesto: "Posição",
+    estados: {
+      encendido: "Aceso",
+      en_progreso: "Em andamento",
+      pendiente: "Pendente",
+      proximamente: "Em breve",
+    },
+  },
+  ranking: {
+    titulo: "Ranking",
+    intro: "Em caso de empate, fica na frente quem entrou primeiro.",
+    puesto: "Posição",
+    nombre: "Nome",
+    pais: "País",
+    puntos: "Pontos",
+    tu: "Você",
+  },
+};

@@ -1,13 +1,12 @@
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { exigirEquipo } from "@/lib/sesion";
-import { formatearFecha, formatearPuntos, textos } from "@/lib/textos";
+import { formatearPuntos } from "@/lib/textos";
+import { formatearFecha, textosEquipo as t } from "@/lib/textos/equipo";
 import { ESTADOS, filtrar, leerTripulacion, resumir } from "@/lib/tripulacion";
 import { accionRestablecer, accionSalirEquipo } from "./acciones";
 import { FormularioAlta } from "./alta";
 import { enlacePanel } from "./enlaces";
-
-const t = textos.equipo;
 
 export default async function Panel({ searchParams }: PageProps<"/equipo">) {
   const equipo = await exigirEquipo();
@@ -33,12 +32,12 @@ export default async function Panel({ searchParams }: PageProps<"/equipo">) {
   return (
     <>
       <header className="cabecera">
-        <span className="marca">{textos.marca}</span>
+        <span className="marca">{t.marca}</span>
         <span className="seccion">{t.panel}</span>
         <nav>
           <span>{equipo.nombre}</span>
           <form action={accionSalirEquipo}>
-            <button className="enlace">{textos.menu.salir}</button>
+            <button className="enlace">{t.salir}</button>
           </form>
         </nav>
       </header>
@@ -169,7 +168,7 @@ export default async function Panel({ searchParams }: PageProps<"/equipo">) {
                             <span className={`etiqueta ${p.estado}`}>{t.lista.estados[p.estado]}</span>
                           </td>
                           <td>{p.primerIngreso ? formatearFecha(p.primerIngreso) : "—"}</td>
-                          <td>{formatearPuntos(p.puntos)}</td>
+                          <td>{formatearPuntos(p.puntos, "es")}</td>
                           <td>
                             {p.estado === "ingreso" ? (
                               <Link

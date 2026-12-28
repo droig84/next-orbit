@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { cerrarSesion, crearClave, ingresar, leerSesion, restablecerClave } from "@/lib/acceso";
+import { cambiarClave, cerrarSesion, crearClave, ingresar, leerSesion, restablecerClave } from "@/lib/acceso";
 import { crearEdicion } from "@/lib/ediciones";
 import { leerEstacion, leerRanking } from "@/lib/estacion";
 import { activar, agregar, CLAVE_INICIAL, CLAVE_PROPIA, conectarPrueba, entrar, reiniciar, vaciar } from "./base";
@@ -77,6 +77,8 @@ describe("clave propia", () => {
     [CLAVE_INICIAL, "es_inicial"],
     ["ANA@example.com", "es_correo"],
     ["x".repeat(201), "larga"],
+    ["solo-letras", "simple"],
+    ["9876543210", "simple"],
   ])("rechaza %s", async (clave, error) => {
     const sesion = await entrar(sql, ana);
     expect(await crearClave(sql, { sesion, clave, claveInicial })).toEqual({ ok: false, error });
@@ -94,6 +96,41 @@ describe("clave propia", () => {
     expect(resultados.find((r) => !r.ok)).toEqual({ ok: false, error: "ya_creada" });
     expect(await Promise.all(tokens.map((t) => leerSesion(sql, t)))).toEqual([null, null]);
     expect(await sql`select 1 from completaciones`).toHaveLength(1);
+  });
+
+  describe("al cambiarla", () => {
+    const cambiar = (participanteId: string, actual: string, nueva: string) =>
+      cambiarClave(sql, { participanteId, actual, nueva, claveInicial });
+
+    it("exige la actual, cierra las otras sesiones y deja de aceptar la anterior", async () => {
+      const { participanteId } = await activar(sql, ana);
+      const otra = await intentar(ana, CLAVE_PROPIA);
+      expect(await cambiar(participanteId, "errada-123", "nueva-clave-2")).toMatchObject({ error: "actual_incorrecta" });
+      expect(await cambiar(participanteId, CLAVE_PROPIA, CLAVE_PROPIA)).toMatchObject({ error: "es_la_misma" });
+      expect(await cambiar(participanteId, CLAVE_PROPIA, CLAVE_INICIAL)).toMatchObject({ error: "es_inicial" });
+      expect(otra.ok && (await leerSesion(sql, otra.token))).toBeTruthy();
+
+      const cambio = await cambiar(participanteId, CLAVE_PROPIA, "nueva-clave-2");
+      expect(cambio.ok && (await leerSesion(sql, cambio.token))).toMatchObject({ debeCrearClave: false });
+      expect(otra.ok && (await leerSesion(sql, otra.token))).toBeNull();
+      expect((await intentar(ana, CLAVE_PROPIA)).ok).toBe(false);
+      expect((await intentar(ana, "nueva-clave-2")).ok).toBe(true);
+    });
+
+    it("limita los intentos sin bloquear el ingreso", async () => {
+      const { participanteId } = await activar(sql, ana);
+      const errados = Array.from({ length: 10 }, () => cambiar(participanteId, "errada-123", "nueva-clave-2"));
+      await Promise.all(errados);
+      expect(await cambiar(participanteId, CLAVE_PROPIA, "nueva-clave-2")).toMatchObject({ error: "demasiados_intentos" });
+      expect((await intentar(ana, CLAVE_PROPIA)).ok).toBe(true);
+    });
+
+    it("no reemplaza una clave recién restablecida por el equipo", async () => {
+      const { participanteId } = await activar(sql, ana);
+      await restablecerClave(sql, ana);
+      expect((await cambiar(participanteId, CLAVE_PROPIA, "nueva-clave-2")).ok).toBe(false);
+      expect((await entrar(sql, ana)).debeCrearClave).toBe(true);
+    });
   });
 
   it("al restablecerla vuelve la clave inicial sin perder ni duplicar puntos", async () => {

@@ -1,21 +1,20 @@
 import Link from "next/link";
-import { textos } from "@/lib/textos";
-import { accionSalir } from "./acciones";
+import { interfaz } from "@/lib/sesion";
 
-export function Cabecera({ actual }: { actual: "estacion" | "ranking" }) {
+const RUTAS = { estacion: "/", ranking: "/ranking", perfil: "/perfil" } as const;
+type Seccion = keyof typeof RUTAS;
+
+export async function Cabecera({ actual }: { actual: Seccion }) {
+  const { t } = await interfaz();
   return (
     <header className="cabecera">
-      <span className="marca">{textos.marca}</span>
+      <span className="marca">{t.marca}</span>
       <nav>
-        <Link href="/" aria-current={actual === "estacion" ? "page" : undefined}>
-          {textos.menu.estacion}
-        </Link>
-        <Link href="/ranking" aria-current={actual === "ranking" ? "page" : undefined}>
-          {textos.menu.ranking}
-        </Link>
-        <form action={accionSalir}>
-          <button className="enlace">{textos.menu.salir}</button>
-        </form>
+        {(Object.keys(RUTAS) as Seccion[]).map((seccion) => (
+          <Link key={seccion} href={RUTAS[seccion]} aria-current={actual === seccion ? "page" : undefined}>
+            {t.menu[seccion]}
+          </Link>
+        ))}
       </nav>
     </header>
   );
