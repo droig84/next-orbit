@@ -1,0 +1,15 @@
+node_modules/
+.next/
+next-env.d.ts
+*.tsbuildinfo
+coverage/
+.vercel/
+
+# Secretos
+.env*
+!.env.example
+
+# Datos de participantes: nunca en el repositorio
+/datos/
+*.csv
+*.xlsx
