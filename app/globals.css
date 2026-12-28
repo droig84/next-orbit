@@ -1,0 +1,272 @@
+:root {
+  --verde: #01332b;
+  --panel: #0a4a3b;
+  --lima: #c3fb36;
+  --lima-suave: #e4fdb0;
+  --enlace: #0a7b6b;
+  --fondo: #f5f5f5;
+  --superficie: #ffffff;
+  --borde: #e7e7e7;
+  --texto: #3c3e3f;
+  --texto-suave: #6e6e6e;
+  --error: #b3261e;
+  --titulos: "Montserrat Variable", sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--fondo);
+  color: var(--texto);
+  font: 16px/1.5 "Inter Variable", system-ui, sans-serif;
+}
+
+h1 {
+  margin: 0 0 8px;
+  color: var(--verde);
+  font: 800 clamp(24px, 5vw, 34px) / 1.15 var(--titulos);
+}
+
+:focus-visible {
+  outline: 3px solid var(--enlace);
+  outline-offset: 2px;
+}
+
+.marca {
+  margin: 0;
+  font: 800 18px/1 var(--titulos);
+  letter-spacing: 0.08em;
+}
+
+.detalle {
+  margin: 0;
+  color: var(--texto-suave);
+  font-size: 15px;
+}
+
+.enlace {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* Acceso */
+.acceso {
+  display: grid;
+  min-height: 100svh;
+  place-items: center;
+  padding: 20px;
+  background: radial-gradient(circle at 50% 20%, var(--panel), var(--verde) 65%);
+}
+
+.tarjeta {
+  display: grid;
+  gap: 16px;
+  width: min(100%, 420px);
+  padding: 28px 24px;
+  border-radius: 16px;
+  background: var(--superficie);
+}
+
+.tarjeta .marca {
+  color: var(--enlace);
+}
+
+.formulario {
+  display: grid;
+  gap: 8px;
+}
+
+.formulario label {
+  margin-top: 8px;
+  font-weight: 600;
+}
+
+.formulario input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1px solid #8a8d8e;
+  border-radius: 10px;
+  background: var(--superficie);
+  color: inherit;
+  font: inherit;
+}
+
+.error {
+  margin: 4px 0 0;
+  color: var(--error);
+}
+
+.principal {
+  min-height: 48px;
+  margin-top: 12px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--lima);
+  color: var(--verde);
+  font: 700 16px/1.2 var(--titulos);
+  cursor: pointer;
+}
+
+.principal:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+/* Portal */
+.cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 24px;
+  padding: 8px 20px;
+  background: var(--verde);
+  color: #fff;
+}
+
+.cabecera nav {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.cabecera a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.cabecera a[aria-current] {
+  color: var(--lima);
+  font-weight: 600;
+}
+
+.cabecera :focus-visible {
+  outline-color: var(--lima);
+}
+
+.contenido {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 28px 20px 48px;
+}
+
+.aviso {
+  margin: 0 0 20px;
+  padding: 14px 18px;
+  border-radius: 12px;
+  background: var(--lima);
+  color: var(--verde);
+  font-weight: 600;
+}
+
+.resumen {
+  display: flex;
+  gap: 40px;
+  margin: 20px 0 0;
+}
+
+.resumen dt {
+  color: var(--texto-suave);
+  font-size: 14px;
+}
+
+.resumen dd {
+  margin: 0;
+  color: var(--verde);
+  font: 800 28px/1.2 var(--titulos);
+}
+
+.modulos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+  margin: 28px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.modulo {
+  display: grid;
+  gap: 4px;
+  align-content: start;
+  min-height: 92px;
+  padding: 16px;
+  border: 1px solid var(--borde);
+  border-radius: 12px;
+  background: var(--superficie);
+  font-size: 14px;
+}
+
+.modulo strong {
+  font: 700 16px/1.2 var(--titulos);
+}
+
+.modulo.encendido {
+  border-color: var(--lima);
+  background: var(--lima);
+  color: var(--verde);
+}
+
+.modulo.en_progreso {
+  background: var(--lima-suave);
+}
+
+.modulo.proximamente {
+  border-style: dashed;
+  background: none;
+  color: var(--texto-suave);
+}
+
+.ranking {
+  width: 100%;
+  margin-top: 20px;
+  border-collapse: collapse;
+  background: var(--superficie);
+}
+
+.ranking th,
+.ranking td {
+  padding: 12px 10px;
+  border-bottom: 1px solid var(--borde);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.ranking th {
+  color: var(--texto-suave);
+  font-size: 13px;
+  font-weight: 600;
+  overflow-wrap: normal;
+}
+
+.ranking :is(th, td):last-child {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.ranking .propia {
+  background: var(--lima-suave);
+  font-weight: 600;
+}
+
+.tu {
+  margin-left: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--verde);
+  color: #fff;
+  font-size: 12px;
+}

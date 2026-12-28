@@ -1,3 +1,39 @@
 # NEXT ORBIT
 
 Portal de participación por ediciones: cada persona completa actividades, enciende los módulos de su estación y aparece en el ranking.
+
+Es una sola aplicación Next.js con TypeScript y PostgreSQL. Las decisiones están en [docs/adr](docs/adr).
+
+## Partir en local
+
+Requiere Node 22 y PostgreSQL 16 o posterior, con las bases `next_orbit` y `next_orbit_test`.
+
+```sh
+npm install
+cp .env.example .env.local   # ajustar la conexión y la clave inicial
+npm run db:migrar
+npm run db:demo              # edición y personas ficticias, solo en una base vacía
+npm run dev
+```
+
+## Comandos
+
+| Comando | Qué hace |
+| --- | --- |
+| `npm run db:migrar` | Aplica las migraciones pendientes de `db/migraciones` |
+| `npm run edicion:crear -- "Nombre" 14` | Crea una edición con esa cantidad de módulos y la deja como la activa |
+| `npm run participantes:importar -- datos/base.csv` | Agrega o actualiza personas en la edición activa. Columnas: correo, nombre, pais, telefono |
+| `npm run participantes:restablecer -- persona@empresa.com` | Devuelve una cuenta a la clave inicial, sin perder su avance |
+| `npm test`, `npm run lint`, `npm run typecheck` | Verificaciones. Las pruebas borran la base `TEST_DATABASE_URL` |
+
+## Reglas implementadas
+
+- Solo ingresan personas de la base. La primera vez usan la clave inicial (`CLAVE_INICIAL`) y deben crear una propia antes de ver el portal.
+- Crear la clave completa la actividad de acceso: enciende el módulo 1 y suma 1.000 puntos, una sola vez.
+- Un módulo se enciende al completar todas sus actividades publicadas. No hay orden entre módulos.
+- El ranking muestra a quienes ya crearon su clave. En un empate va primero quien ingresó antes.
+- Tras 10 intentos fallidos con un correo, ese correo espera 15 minutos.
+
+## Datos
+
+El repositorio nunca debe contener datos de participantes, claves ni conexiones. Los CSV, los Excel, los `.env` y la carpeta `datos/` están excluidos de git.
