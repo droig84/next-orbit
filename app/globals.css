@@ -59,12 +59,39 @@ h1 {
 }
 
 /* Acceso */
+/* Pantallas de entrada: en celular la foto va arriba y la tarjeta la pisa; desde 600px cubre todo. */
 .acceso {
   display: grid;
   min-height: 100svh;
-  place-items: center;
-  padding: 20px;
-  background: radial-gradient(circle at 50% 20%, var(--panel), var(--verde) 65%);
+  align-items: start;
+  justify-items: center;
+  padding: min(46vw, 26svh) 16px 24px;
+  background:
+    linear-gradient(to bottom, transparent 45vw, var(--verde) 80vw),
+    url("./fondos/ingreso-celular.webp") top center / 100% auto no-repeat,
+    var(--verde);
+}
+
+@media (min-width: 600px) {
+  .acceso {
+    align-items: center;
+    padding: 24px;
+    background:
+      linear-gradient(rgb(1 51 43 / 35%), rgb(1 51 43 / 35%)),
+      url("./fondos/ingreso-escritorio.webp") 75% center / cover no-repeat,
+      var(--verde);
+  }
+}
+
+@media (min-width: 900px) {
+  .acceso {
+    justify-items: start;
+    padding-inline: clamp(40px, 8vw, 140px);
+    background:
+      linear-gradient(to right, rgb(1 51 43 / 70%), transparent 60%),
+      url("./fondos/ingreso-escritorio.webp") right center / cover no-repeat,
+      var(--verde);
+  }
 }
 
 .tarjeta {
