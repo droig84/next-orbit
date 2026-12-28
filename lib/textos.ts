@@ -36,6 +36,9 @@ export const textos = {
   estacion: {
     saludo: (nombre: string) => `Hola, ${nombre}`,
     bienvenida: "¡Módulo 1 encendido! Tu estación ya está en órbita.",
+    titulo: "Tu estación",
+    leyenda: "Colores del mapa",
+    descripcion: (n: number, total: number) => `Mapa de la estación con ${n} de ${total} módulos encendidos`,
     encendidos: (n: number, total: number) => `${n} de ${total} módulos encendidos`,
     modulo: (posicion: number) => `Módulo ${posicion}`,
     avance: (hechas: number, total: number) => `${hechas} de ${total}`,

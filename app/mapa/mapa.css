@@ -1,0 +1,144 @@
+/* La proporción reserva el espacio mientras carga el dibujo. */
+.mapa {
+  aspect-ratio: 1066 / 484;
+}
+
+.mapa svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+@media (max-width: 640px) {
+  .mapa {
+    aspect-ratio: 384 / 450;
+  }
+}
+
+.mapa {
+  --pieza: #0a4a3b;
+  --pieza-saliente: #0d5a47;
+  --borde-pieza: rgb(191 253 227 / 0.7);
+  --trazo: rgb(191 253 227 / 0.36);
+}
+
+.mapa .pendiente,
+.mapa .en_progreso {
+  --pieza: #0f5e4b;
+  --pieza-saliente: #13705a;
+  --borde-pieza: #fff;
+  --trazo: rgb(255 255 255 / 0.45);
+}
+
+.mapa .en_progreso {
+  --borde-pieza: var(--lima);
+  --trazo: rgb(228 253 176 / 0.5);
+}
+
+.mapa .encendido {
+  --pieza: var(--lima);
+  --pieza-saliente: #a9e22a;
+  --borde-pieza: var(--lima-suave);
+  --trazo: rgb(1 51 43 / 0.5);
+  filter: url(#brillo);
+}
+
+.mapa :is(.cuerpo, .saliente, .fijo:not(g)) {
+  stroke: var(--borde-pieza);
+  stroke-width: 0.9;
+}
+
+.mapa .cuerpo {
+  fill: var(--pieza);
+}
+
+.mapa .saliente {
+  fill: var(--pieza-saliente);
+}
+
+.mapa .fijo:not(g) {
+  fill: #0b5241;
+  stroke: rgb(191 253 227 / 0.5);
+}
+
+.mapa .luz {
+  fill: #fff;
+}
+
+.mapa .sombra {
+  fill: #000;
+}
+
+.mapa .encendido .sombra {
+  fill: #1d5b00;
+}
+
+.mapa .detalle {
+  fill: none;
+  stroke: var(--trazo);
+  stroke-width: 0.7;
+}
+
+.mapa :is(.marcado, .antena) {
+  stroke: var(--borde-pieza);
+}
+
+.mapa .encendido .marcado {
+  stroke: rgb(1 51 43 / 0.7);
+}
+
+.mapa .brazo {
+  fill: none;
+  stroke: #0d5a47;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.mapa .filo {
+  fill: none;
+  stroke: rgb(191 253 227 / 0.35);
+  stroke-width: 0.8;
+}
+
+.mapa .grueso {
+  stroke: rgb(191 253 227 / 0.6);
+  stroke-width: 2.2;
+}
+
+.mapa .celda {
+  fill: rgb(13 90 71 / 0.55);
+  stroke: rgb(191 253 227 / 0.55);
+}
+
+.mapa .rejilla {
+  stroke: rgb(191 253 227 / 0.22);
+  stroke-width: 0.6;
+}
+
+.mapa .panel.encendido .celda {
+  fill: var(--lima);
+  stroke: var(--lima-suave);
+}
+
+.mapa .panel.encendido .rejilla {
+  stroke: rgb(1 51 43 / 0.4);
+}
+
+@keyframes encender {
+  0%,
+  35% {
+    filter: brightness(0.35);
+  }
+  60% {
+    filter: url(#brillo) brightness(1.8);
+  }
+  100% {
+    filter: url(#brillo) brightness(1);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mapa .recien {
+    animation: encender 1.6s ease-out;
+  }
+}
