@@ -18,7 +18,7 @@ export async function reiniciar(sql: Sql): Promise<void> {
 }
 
 export async function vaciar(sql: Sql): Promise<void> {
-  await sql`truncate ediciones, participantes, intentos_acceso cascade`;
+  await sql`truncate ediciones, participantes, administradores, intentos_acceso cascade`;
 }
 
 export async function agregar(sql: Sql, ...correos: string[]): Promise<void> {

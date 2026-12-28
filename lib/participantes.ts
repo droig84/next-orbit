@@ -9,6 +9,10 @@ export type DatosParticipante = {
   telefono: string | null;
 };
 
+export function esCorreo(correo: string): boolean {
+  return correo.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo);
+}
+
 /** Lee un CSV con columnas correo, nombre, pais y telefono. Rechaza el archivo completo si hay errores. */
 export function leerCsv(contenido: string): DatosParticipante[] {
   const filas = parse(contenido, {
@@ -26,7 +30,7 @@ export function leerCsv(contenido: string): DatosParticipante[] {
   const personas = filas.map((fila, indice) => {
     const correo = normalizarCorreo(fila.correo ?? "");
     const lugar = `Registro ${indice + 1}`;
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)) errores.push(`${lugar}: correo ausente o inválido`);
+    if (!esCorreo(correo)) errores.push(`${lugar}: correo ausente o inválido`);
     else if (vistos.has(correo)) errores.push(`${lugar}: correo repetido`);
     if (!fila.nombre) errores.push(`${lugar}: falta el nombre`);
     vistos.add(correo);
@@ -38,12 +42,12 @@ export function leerCsv(contenido: string): DatosParticipante[] {
 }
 
 /**
- * Agrega o actualiza personas y las inscribe en la edición activa. Sirve para la base completa y para
- * un alta manual. No toca claves ni avance, y una celda vacía no borra un dato ya guardado.
+ * Agrega o actualiza personas y las inscribe en la edición activa. No toca claves ni avance, y una celda vacía no borra un dato ya guardado.
  */
 export async function guardarParticipantes(
   sql: Sql,
   personas: DatosParticipante[],
+  { altaManual = false } = {},
 ): Promise<{ nuevas: number; actualizadas: number }> {
   return sql.begin(async (tx) => {
     const [edicion] = await tx<{ id: string }[]>`select id from ediciones where activa`;
@@ -61,10 +65,32 @@ export async function guardarParticipantes(
             pais = coalesce(excluded.pais, p.pais), telefono = coalesce(excluded.telefono, p.telefono)
           returning id
         )
-        insert into inscripciones (edicion_id, participante_id)
-        select ${edicion.id}, id from persona
+        insert into inscripciones (edicion_id, participante_id, alta_manual)
+        select ${edicion.id}, id, ${altaManual} from persona
         on conflict do nothing`;
     }
     return { nuevas, actualizadas: personas.length - nuevas };
   });
+}
+
+export type ErrorAlta = "faltan_datos" | "correo_invalido" | "ya_esta";
+
+/** Alta manual de una persona que no venía en la base. No modifica a quien ya está inscrito. */
+export async function agregarParticipante(
+  sql: Sql,
+  datos: { correo: string; nombre: string; pais: string; telefono: string },
+): Promise<ErrorAlta | null> {
+  const correo = normalizarCorreo(datos.correo);
+  const nombre = datos.nombre.trim();
+  if (!correo || !nombre) return "faltan_datos";
+  if (!esCorreo(correo)) return "correo_invalido";
+  const inscrita = await sql`
+    select 1 from participantes p
+    join inscripciones i on i.participante_id = p.id
+    join ediciones e on e.id = i.edicion_id and e.activa
+    where p.correo = ${correo}`;
+  if (inscrita.length > 0) return "ya_esta";
+  const persona = { correo, nombre, pais: datos.pais.trim() || null, telefono: datos.telefono.trim() || null };
+  await guardarParticipantes(sql, [persona], { altaManual: true });
+  return null;
 }

@@ -22,6 +22,7 @@ npm run dev
 | --- | --- |
 | `npm run db:migrar` | Aplica las migraciones pendientes de `db/migraciones` |
 | `npm run edicion:crear -- "Nombre" 14` | Crea una edición con esa cantidad de módulos y la deja como la activa |
+| `npm run equipo:cuenta -- persona@empresa.com "Nombre"` | Crea una cuenta del panel, o le genera una clave nueva si ya existe. La clave se muestra una sola vez |
 | `npm run participantes:importar -- datos/base.csv` | Agrega o actualiza personas en la edición activa. Columnas: correo, nombre, pais, telefono |
 | `npm run participantes:restablecer -- persona@empresa.com` | Devuelve una cuenta a la clave inicial, sin perder su avance |
 | `npm test`, `npm run lint`, `npm run typecheck` | Verificaciones. Las pruebas borran la base `TEST_DATABASE_URL` |
@@ -33,6 +34,7 @@ npm run dev
 - Un módulo se enciende al completar todas sus actividades publicadas. No hay orden entre módulos.
 - El ranking muestra a quienes ya crearon su clave. En un empate va primero quien ingresó antes.
 - Tras 10 intentos fallidos con un correo, ese correo espera 15 minutos.
+- El panel del equipo está en `/equipo`, con cuentas propias y sesiones de 12 horas. Permite ver quién ingresó, agregar personas a mano, restablecer claves y exportar la lista.
 
 ## Datos
 

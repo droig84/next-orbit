@@ -1,14 +1,19 @@
 "use client";
 
 import { useActionState } from "react";
-import { accionIngresar } from "../acciones";
+import type { EstadoFormulario } from "../acciones";
 
 type Textos = { correo: string; clave: string; boton: string; enviando: string };
 
-export function FormularioIngreso({ textos }: { textos: Textos }) {
-  const [estado, accion, enviando] = useActionState(accionIngresar, {});
+type Props = {
+  accion: (estado: EstadoFormulario, formulario: FormData) => Promise<EstadoFormulario>;
+  textos: Textos;
+};
+
+export function FormularioIngreso({ accion, textos }: Props) {
+  const [estado, enviar, enviando] = useActionState(accion, {});
   return (
-    <form action={accion} className="formulario">
+    <form action={enviar} className="formulario">
       <label htmlFor="correo">{textos.correo}</label>
       <input
         id="correo"

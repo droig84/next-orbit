@@ -1,9 +1,9 @@
 import type { Sql, TransactionSql } from "postgres";
-import { cifrarClave, mismoTexto, nuevoToken, sha256, verificarClave } from "./claves";
+import { cifrarClave, mismoTexto, nuevoToken, sha256, verificarClaveOSenuelo } from "./claves";
 
 export const DIAS_SESION = 30;
 export const LARGO_MINIMO_CLAVE = 8;
-const LARGO_MAXIMO_CLAVE = 200;
+export const LARGO_MAXIMO_CLAVE = 200;
 const MAXIMO_INTENTOS = 10;
 
 export type Sesion = {
@@ -39,17 +39,15 @@ async function abrirSesion(sql: Sql | TransactionSql, participanteId: string): P
  * Cuenta el intento antes de revisar la clave, para que varios simultáneos no eludan el límite.
  * El límite es por correo y no por IP: en la apertura cientos de personas comparten la misma red.
  */
-async function registrarIntento(sql: Sql, correo: string): Promise<boolean> {
+export async function registrarIntento(sql: Sql, cuenta: string): Promise<boolean> {
   const [fila] = await sql<{ intentos: number }[]>`
-    insert into intentos_acceso as i (correo, intentos, ventana_desde) values (${correo}, 1, now())
+    insert into intentos_acceso as i (correo, intentos, ventana_desde) values (${cuenta}, 1, now())
     on conflict (correo) do update set
       intentos = case when i.ventana_desde < now() - interval '15 minutes' then 1 else i.intentos + 1 end,
       ventana_desde = case when i.ventana_desde < now() - interval '15 minutes' then now() else i.ventana_desde end
     returning intentos`;
   return fila!.intentos <= MAXIMO_INTENTOS;
 }
-
-let hashSenuelo: Promise<string> | undefined;
 
 export async function ingresar(
   sql: Sql,
@@ -68,14 +66,10 @@ export async function ingresar(
     join ediciones e on e.id = i.edicion_id and e.activa
     where p.correo = ${correo} and p.activo`;
 
-  let valida: boolean;
-  if (persona && persona.clave_hash === null) {
-    valida = mismoTexto(datos.clave, datos.claveInicial);
-  } else {
-    // Un correo desconocido tarda lo mismo que uno registrado.
-    const hash = persona?.clave_hash ?? (await (hashSenuelo ??= cifrarClave(nuevoToken())));
-    valida = (await verificarClave(datos.clave, hash)) && persona !== undefined;
-  }
+  const valida =
+    persona?.clave_hash === null
+      ? mismoTexto(datos.clave, datos.claveInicial)
+      : await verificarClaveOSenuelo(datos.clave, persona?.clave_hash);
   if (!persona || !valida) return { ok: false, error: "credenciales" };
 
   await sql`delete from intentos_acceso where correo = ${correo}`;
