@@ -1,0 +1,42 @@
+{
+  "name": "next-orbit",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint .",
+    "typecheck": "next typegen && tsc --noEmit",
+    "test": "vitest run",
+    "db:migrar": "tsx --env-file-if-exists=.env.local scripts/migrar.ts",
+    "db:demo": "tsx --env-file-if-exists=.env.local scripts/demo.ts",
+    "edicion:crear": "tsx --env-file-if-exists=.env.local scripts/crear-edicion.ts",
+    "participantes:importar": "tsx --env-file-if-exists=.env.local scripts/importar-participantes.ts",
+    "participantes:restablecer": "tsx --env-file-if-exists=.env.local scripts/restablecer-clave.ts"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^6.0.1",
+    "@fontsource-variable/montserrat": "^6.0.1",
+    "csv-parse": "^7.0.3",
+    "next": "^16.5.3",
+    "postgres": "^4.4.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "server-only": "^0.0.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.5.3",
+    "tsx": "^4.23.16",
+    "typescript": "~6.0",
+    "vitest": "^5.1.2"
+  }
+}

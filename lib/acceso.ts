@@ -1,0 +1,153 @@
+import type { Sql, TransactionSql } from "postgres";
+import { cifrarClave, mismoTexto, nuevoToken, sha256, verificarClave } from "./claves";
+
+export const DIAS_SESION = 30;
+export const LARGO_MINIMO_CLAVE = 8;
+const LARGO_MAXIMO_CLAVE = 200;
+const MAXIMO_INTENTOS = 10;
+
+export type Sesion = {
+  participanteId: string;
+  inscripcionId: string;
+  edicionId: string;
+  nombre: string;
+  debeCrearClave: boolean;
+};
+
+export type ResultadoIngreso =
+  | { ok: true; token: string; debeCrearClave: boolean }
+  | { ok: false; error: "credenciales" | "demasiados_intentos" };
+
+export type ErrorClave = "corta" | "larga" | "es_inicial" | "es_correo";
+export type ResultadoCrearClave =
+  | { ok: true; token: string }
+  | { ok: false; error: ErrorClave | "ya_creada" };
+
+export function normalizarCorreo(correo: string): string {
+  return correo.trim().toLowerCase();
+}
+
+async function abrirSesion(sql: Sql | TransactionSql, participanteId: string): Promise<string> {
+  const token = nuevoToken();
+  await sql`
+    insert into sesiones (token_hash, participante_id, expira_en)
+    values (${sha256(token)}, ${participanteId}, now() + make_interval(days => ${DIAS_SESION}))`;
+  return token;
+}
+
+/**
+ * Cuenta el intento antes de revisar la clave, para que varios simultáneos no eludan el límite.
+ * El límite es por correo y no por IP: en la apertura cientos de personas comparten la misma red.
+ */
+async function registrarIntento(sql: Sql, correo: string): Promise<boolean> {
+  const [fila] = await sql<{ intentos: number }[]>`
+    insert into intentos_acceso as i (correo, intentos, ventana_desde) values (${correo}, 1, now())
+    on conflict (correo) do update set
+      intentos = case when i.ventana_desde < now() - interval '15 minutes' then 1 else i.intentos + 1 end,
+      ventana_desde = case when i.ventana_desde < now() - interval '15 minutes' then now() else i.ventana_desde end
+    returning intentos`;
+  return fila!.intentos <= MAXIMO_INTENTOS;
+}
+
+let hashSenuelo: Promise<string> | undefined;
+
+export async function ingresar(
+  sql: Sql,
+  datos: { correo: string; clave: string; claveInicial: string },
+): Promise<ResultadoIngreso> {
+  const correo = normalizarCorreo(datos.correo);
+  if (!correo || correo.length > 254 || datos.clave.length > LARGO_MAXIMO_CLAVE) {
+    return { ok: false, error: "credenciales" };
+  }
+  if (!(await registrarIntento(sql, correo))) return { ok: false, error: "demasiados_intentos" };
+
+  const [persona] = await sql<{ id: string; clave_hash: string | null }[]>`
+    select p.id, p.clave_hash
+    from participantes p
+    join inscripciones i on i.participante_id = p.id
+    join ediciones e on e.id = i.edicion_id and e.activa
+    where p.correo = ${correo} and p.activo`;
+
+  let valida: boolean;
+  if (persona && persona.clave_hash === null) {
+    valida = mismoTexto(datos.clave, datos.claveInicial);
+  } else {
+    // Un correo desconocido tarda lo mismo que uno registrado.
+    const hash = persona?.clave_hash ?? (await (hashSenuelo ??= cifrarClave(nuevoToken())));
+    valida = (await verificarClave(datos.clave, hash)) && persona !== undefined;
+  }
+  if (!persona || !valida) return { ok: false, error: "credenciales" };
+
+  await sql`delete from intentos_acceso where correo = ${correo}`;
+  const token = await abrirSesion(sql, persona.id);
+  return { ok: true, token, debeCrearClave: persona.clave_hash === null };
+}
+
+export async function leerSesion(sql: Sql, token: string): Promise<Sesion | null> {
+  const [fila] = await sql<Sesion[]>`
+    select p.id as "participanteId", i.id as "inscripcionId", e.id as "edicionId", p.nombre,
+      p.clave_hash is null as "debeCrearClave"
+    from sesiones s
+    join participantes p on p.id = s.participante_id and p.activo
+    join inscripciones i on i.participante_id = p.id
+    join ediciones e on e.id = i.edicion_id and e.activa
+    where s.token_hash = ${sha256(token)} and s.expira_en > now()`;
+  return fila ?? null;
+}
+
+export async function cerrarSesion(sql: Sql, token: string): Promise<void> {
+  await sql`delete from sesiones where token_hash = ${sha256(token)}`;
+}
+
+function revisarClave(clave: string, correo: string, claveInicial: string): ErrorClave | null {
+  if (mismoTexto(clave, claveInicial)) return "es_inicial";
+  if (clave.length < LARGO_MINIMO_CLAVE) return "corta";
+  if (clave.length > LARGO_MAXIMO_CLAVE) return "larga";
+  if (normalizarCorreo(clave) === correo) return "es_correo";
+  return null;
+}
+
+/** Guarda la clave propia y completa la actividad de acceso, que enciende el módulo 1. */
+export async function crearClave(
+  sql: Sql,
+  datos: { sesion: Sesion; clave: string; claveInicial: string },
+): Promise<ResultadoCrearClave> {
+  const { participanteId, inscripcionId, edicionId } = datos.sesion;
+  const [persona] = await sql<{ correo: string }[]>`
+    select correo from participantes where id = ${participanteId}`;
+  const error = revisarClave(datos.clave, persona!.correo, datos.claveInicial);
+  if (error) return { ok: false, error };
+
+  const hash = await cifrarClave(datos.clave);
+  return sql.begin(async (tx): Promise<ResultadoCrearClave> => {
+    // Si dos sesiones con la clave inicial compiten, solo la primera define la clave.
+    const guardada = await tx`
+      update participantes set clave_hash = ${hash}
+      where id = ${participanteId} and clave_hash is null returning id`;
+    if (guardada.length === 0) return { ok: false, error: "ya_creada" };
+
+    await tx`
+      update inscripciones set activada_en = coalesce(activada_en, now()) where id = ${inscripcionId}`;
+    await tx`
+      insert into completaciones (inscripcion_id, actividad_id, edicion_id)
+      select ${inscripcionId}, id, edicion_id from actividades
+      where edicion_id = ${edicionId} and tipo = 'acceso' and publicada_en <= now()
+      on conflict do nothing`;
+    // Se cierran las demás sesiones abiertas con la clave inicial, que es compartida.
+    await tx`delete from sesiones where participante_id = ${participanteId}`;
+    return { ok: true, token: await abrirSesion(tx, participanteId) };
+  });
+}
+
+/** Devuelve la cuenta a la clave inicial y cierra sus sesiones. Conserva puntos y avance. */
+export async function restablecerClave(sql: Sql, correoIngresado: string): Promise<boolean> {
+  const correo = normalizarCorreo(correoIngresado);
+  return sql.begin(async (tx) => {
+    const [persona] = await tx<{ id: string }[]>`
+      update participantes set clave_hash = null where correo = ${correo} returning id`;
+    if (!persona) return false;
+    await tx`delete from sesiones where participante_id = ${persona.id}`;
+    await tx`delete from intentos_acceso where correo = ${correo}`;
+    return true;
+  });
+}
