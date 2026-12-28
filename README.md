@@ -27,6 +27,21 @@ npm run dev
 | `npm run participantes:restablecer -- persona@empresa.com` | Devuelve una cuenta a la clave inicial, sin perder su avance |
 | `npm test`, `npm run lint`, `npm run typecheck` | Verificaciones. Las pruebas borran la base `TEST_DATABASE_URL` |
 
+## Entorno en línea
+
+Corre en Vercel, con la base en Supabase, ambos en São Paulo. Cada cambio en `main` aplica las migraciones pendientes y se publica; las demás ramas no se publican.
+
+1. **Supabase:** crear el proyecto en São Paulo y apagar **Integrations > Data API**, que el portal no usa. En **Connect**, copiar la cadena de **Transaction pooler** (puerto 6543).
+2. **Vercel:** importar el repositorio y definir, solo para Production, `DATABASE_URL` con esa cadena y `CLAVE_INICIAL`. Un cambio en estas variables rige desde la siguiente publicación.
+3. **Datos:** guardar las mismas variables en `.env.pruebas`, que git ignora, y correr los comandos con ese archivo:
+
+```sh
+npx tsx --env-file=.env.pruebas scripts/demo.ts
+npx tsx --env-file=.env.pruebas scripts/cuenta-equipo.ts persona@empresa.com "Nombre"
+```
+
+El entorno de pruebas lleva solo datos ficticios.
+
 ## Reglas implementadas
 
 - Solo ingresan personas de la base. La primera vez usan la clave inicial (`CLAVE_INICIAL`) y deben crear una propia antes de ver el portal.
