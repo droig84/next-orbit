@@ -1,10 +1,13 @@
 import "server-only";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
 import { DIAS_SESION, leerSesion, type Sesion } from "./acceso";
 import { db } from "./db";
 import { type Administrador, HORAS_SESION_EQUIPO, leerSesionEquipo } from "./equipo";
+import { esIdioma, type Idioma, idiomaPreferido } from "./idiomas";
+import { textos } from "./textos";
+import type { Textos } from "./textos/es";
 
 const COOKIE = "orbit_sesion";
 
@@ -37,6 +40,37 @@ export async function exigirSesion(): Promise<Sesion> {
   if (!sesion) redirect("/ingresar");
   if (sesion.debeCrearClave) redirect("/crear-clave");
   return sesion;
+}
+
+const COOKIE_IDIOMA = "orbit_idioma";
+
+/** Idioma elegido en este navegador, si la persona ya eligió uno. */
+export async function leerIdiomaElegido(): Promise<Idioma | null> {
+  const valor = (await cookies()).get(COOKIE_IDIOMA)?.value;
+  return esIdioma(valor) ? valor : null;
+}
+
+export async function guardarIdiomaElegido(idioma: Idioma): Promise<void> {
+  (await cookies()).set(COOKIE_IDIOMA, idioma, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    path: "/",
+    maxAge: 365 * 24 * 60 * 60,
+  });
+}
+
+export const idiomaActual = cache(
+  async (): Promise<Idioma> =>
+    (await sesionActual())?.idioma ??
+    (await leerIdiomaElegido()) ??
+    idiomaPreferido((await headers()).get("accept-language")),
+);
+
+/** Idioma y textos de la persona que está viendo la página. */
+export async function interfaz(): Promise<{ idioma: Idioma; t: Textos }> {
+  const idioma = await idiomaActual();
+  return { idioma, t: textos[idioma] };
 }
 
 const COOKIE_EQUIPO = "orbit_equipo";

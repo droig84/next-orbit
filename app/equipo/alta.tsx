@@ -2,11 +2,11 @@
 
 import Link from "next/link";
 import { useActionState } from "react";
-import { textos } from "@/lib/textos";
+import { textosEquipo } from "@/lib/textos/equipo";
 import { accionAgregar } from "./acciones";
 
 const PAISES = ["Argentina", "Brasil", "Chile", "Colombia", "México", "Perú"];
-const t = textos.equipo.alta;
+const t = textosEquipo.alta;
 
 export function FormularioAlta() {
   const [estado, accion, enviando] = useActionState(accionAgregar, {});
@@ -51,7 +51,7 @@ export function FormularioAlta() {
             {enviando ? t.enviando : t.boton}
           </button>
           <Link className="boton" href="/equipo">
-            {textos.equipo.cancelar}
+            {textosEquipo.cancelar}
           </Link>
         </div>
       </form>

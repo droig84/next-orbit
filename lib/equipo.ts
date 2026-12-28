@@ -1,6 +1,7 @@
 import type { Sql } from "postgres";
-import { LARGO_MAXIMO_CLAVE, normalizarCorreo, registrarIntento } from "./acceso";
+import { normalizarCorreo, registrarIntento } from "./acceso";
 import { cifrarClave, nuevoToken, sha256, verificarClaveOSenuelo } from "./claves";
+import { LARGO_MAXIMO_CLAVE } from "./reglas-clave";
 
 export const HORAS_SESION_EQUIPO = 12;
 

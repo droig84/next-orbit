@@ -1,0 +1,82 @@
+import { LARGO_MINIMO_CLAVE } from "../reglas-clave";
+import type { Textos } from "./es";
+
+export const en: Textos = {
+  marca: "NEXT ORBIT",
+  idioma: "Language",
+  menu: { estacion: "Station", ranking: "Ranking", perfil: "My profile" },
+  ingresar: {
+    titulo: "Get ready for liftoff",
+    correo: "Work email",
+    clave: "Password",
+    boton: "Log in",
+    enviando: "Logging in…",
+    ayuda:
+      "First time here? Use the starting password the team gave you. If you forgot your password, ask the team to reset it.",
+    errores: {
+      credenciales: "That email and password don’t match. Check them and try again.",
+      demasiados_intentos: "Too many attempts with this email. Wait 15 minutes or ask the team for help.",
+    },
+  },
+  clave: {
+    nueva: "New password",
+    repetida: "Repeat new password",
+    requisito: `At least ${LARGO_MINIMO_CLAVE} characters, with a letter and a number.`,
+    enviando: "Saving…",
+    errores: {
+      distintas: "The passwords don’t match.",
+      corta: `The password must be at least ${LARGO_MINIMO_CLAVE} characters long.`,
+      larga: "The password is too long.",
+      simple: "The password must include at least one letter and one number.",
+      es_inicial: "Choose a password different from the starting one.",
+      es_correo: "Choose a password different from your email.",
+      ya_creada: "This account already has a password. Log out and use it, or ask the team to reset it.",
+      es_la_misma: "Choose a password different from your current one.",
+      actual_incorrecta: "The current password isn’t correct.",
+      demasiados_intentos: "Too many attempts. Wait 15 minutes or ask the team for help.",
+    },
+  },
+  crearClave: {
+    titulo: "Create your password",
+    intro: "It’s your first mission: saving it lights up module 1 of your station.",
+    boton: "Save and light up module 1",
+  },
+  perfil: {
+    datos: "Your details come from the program list. If anything is wrong, tell your local coordinator.",
+    idioma: "Platform language",
+    idiomaNota: "The change applies right away across the portal.",
+    clave: "Change password",
+    actual: "Current password",
+    boton: "Save password",
+    guardada: "Password updated. We closed your other sessions; use it next time you log in.",
+    olvido: "Can’t remember it? Log out and ask the team to reset it to the starting password.",
+    salir: "Log out",
+  },
+  estacion: {
+    saludo: (nombre) => `Hi, ${nombre}`,
+    bienvenida: "Module 1 is lit! Your station is now in orbit.",
+    titulo: "Your station",
+    leyenda: "Map colors",
+    descripcion: (n, total) => `Station map with ${n} of ${total} modules lit`,
+    encendidos: (n, total) => `${n} of ${total} modules lit`,
+    modulo: (posicion) => `Module ${posicion}`,
+    avance: (hechas, total) => `${hechas} of ${total}`,
+    puntos: "Points",
+    puesto: "Rank",
+    estados: {
+      encendido: "Lit",
+      en_progreso: "In progress",
+      pendiente: "Pending",
+      proximamente: "Coming soon",
+    },
+  },
+  ranking: {
+    titulo: "Ranking",
+    intro: "If there’s a tie, whoever joined first goes ahead.",
+    puesto: "Rank",
+    nombre: "Name",
+    pais: "Country",
+    puntos: "Points",
+    tu: "You",
+  },
+};

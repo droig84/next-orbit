@@ -33,6 +33,8 @@ npm run dev
 - Crear la clave completa la actividad de acceso: enciende el módulo 1 y suma 1.000 puntos, una sola vez.
 - Un módulo se enciende al completar todas sus actividades publicadas. No hay orden entre módulos. El mapa se dibuja para la cantidad de módulos de la edición, y sus paneles solares se encienden al completarlos todos.
 - El ranking muestra a quienes ya crearon su clave. En un empate va primero quien ingresó antes.
+- La clave propia tiene al menos 8 caracteres, con una letra y un número. Se cambia desde el perfil, con la actual, y eso cierra las demás sesiones.
+- El portal está en español, portugués e inglés. Parte en el idioma del navegador y recuerda el que la persona elija. Los textos están en `lib/textos`. El panel existe solo en español.
 - Tras 10 intentos fallidos con un correo, ese correo espera 15 minutos.
 - El panel del equipo está en `/equipo`, con cuentas propias y sesiones de 12 horas. Permite ver quién ingresó, agregar personas a mano, restablecer claves y exportar la lista.
 

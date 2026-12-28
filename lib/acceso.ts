@@ -1,9 +1,9 @@
 import type { Sql, TransactionSql } from "postgres";
-import { cifrarClave, mismoTexto, nuevoToken, sha256, verificarClaveOSenuelo } from "./claves";
+import { cifrarClave, mismoTexto, nuevoToken, sha256, verificarClave, verificarClaveOSenuelo } from "./claves";
+import type { Idioma } from "./idiomas";
+import { LARGO_MAXIMO_CLAVE, LARGO_MINIMO_CLAVE } from "./reglas-clave";
 
 export const DIAS_SESION = 30;
-export const LARGO_MINIMO_CLAVE = 8;
-export const LARGO_MAXIMO_CLAVE = 200;
 const MAXIMO_INTENTOS = 10;
 
 export type Sesion = {
@@ -11,17 +11,21 @@ export type Sesion = {
   inscripcionId: string;
   edicionId: string;
   nombre: string;
+  idioma: Idioma | null;
   debeCrearClave: boolean;
 };
 
 export type ResultadoIngreso =
-  | { ok: true; token: string; debeCrearClave: boolean }
+  | { ok: true; token: string; participanteId: string; debeCrearClave: boolean }
   | { ok: false; error: "credenciales" | "demasiados_intentos" };
 
-export type ErrorClave = "corta" | "larga" | "es_inicial" | "es_correo";
+export type ErrorClave = "corta" | "larga" | "simple" | "es_inicial" | "es_correo";
 export type ResultadoCrearClave =
   | { ok: true; token: string }
   | { ok: false; error: ErrorClave | "ya_creada" };
+export type ResultadoCambiarClave =
+  | { ok: true; token: string }
+  | { ok: false; error: ErrorClave | "es_la_misma" | "actual_incorrecta" | "demasiados_intentos" };
 
 export function normalizarCorreo(correo: string): string {
   return correo.trim().toLowerCase();
@@ -74,12 +78,12 @@ export async function ingresar(
 
   await sql`delete from intentos_acceso where correo = ${correo}`;
   const token = await abrirSesion(sql, persona.id);
-  return { ok: true, token, debeCrearClave: persona.clave_hash === null };
+  return { ok: true, token, participanteId: persona.id, debeCrearClave: persona.clave_hash === null };
 }
 
 export async function leerSesion(sql: Sql, token: string): Promise<Sesion | null> {
   const [fila] = await sql<Sesion[]>`
-    select p.id as "participanteId", i.id as "inscripcionId", e.id as "edicionId", p.nombre,
+    select p.id as "participanteId", i.id as "inscripcionId", e.id as "edicionId", p.nombre, p.idioma,
       p.clave_hash is null as "debeCrearClave"
     from sesiones s
     join participantes p on p.id = s.participante_id and p.activo
@@ -98,6 +102,7 @@ function revisarClave(clave: string, correo: string, claveInicial: string): Erro
   if (clave.length < LARGO_MINIMO_CLAVE) return "corta";
   if (clave.length > LARGO_MAXIMO_CLAVE) return "larga";
   if (normalizarCorreo(clave) === correo) return "es_correo";
+  if (!/\p{L}/u.test(clave) || !/\d/.test(clave)) return "simple";
   return null;
 }
 
@@ -128,6 +133,40 @@ export async function crearClave(
       where edicion_id = ${edicionId} and tipo = 'acceso' and publicada_en <= now()
       on conflict do nothing`;
     // Se cierran las demás sesiones abiertas con la clave inicial, que es compartida.
+    await tx`delete from sesiones where participante_id = ${participanteId}`;
+    return { ok: true, token: await abrirSesion(tx, participanteId) };
+  });
+}
+
+/** Cambia la clave desde el perfil. Exige la actual y cierra las demás sesiones de la persona. */
+export async function cambiarClave(
+  sql: Sql,
+  datos: { participanteId: string; actual: string; nueva: string; claveInicial: string },
+): Promise<ResultadoCambiarClave> {
+  const { participanteId, actual, nueva } = datos;
+  const [persona] = await sql<{ correo: string; clave_hash: string | null }[]>`
+    select correo, clave_hash from participantes where id = ${participanteId}`;
+  const error = revisarClave(nueva, persona!.correo, datos.claveInicial);
+  if (error) return { ok: false, error };
+  if (actual.length > LARGO_MAXIMO_CLAVE) return { ok: false, error: "actual_incorrecta" };
+
+  // Cuenta aparte del ingreso: equivocarse aquí no debe impedir entrar desde otro equipo.
+  const cuenta = `cambio:${persona!.correo}`;
+  if (!(await registrarIntento(sql, cuenta))) return { ok: false, error: "demasiados_intentos" };
+  const anterior = persona!.clave_hash;
+  if (anterior === null || !(await verificarClave(actual, anterior))) {
+    return { ok: false, error: "actual_incorrecta" };
+  }
+  if (mismoTexto(actual, nueva)) return { ok: false, error: "es_la_misma" };
+
+  const hash = await cifrarClave(nueva);
+  return sql.begin(async (tx): Promise<ResultadoCambiarClave> => {
+    // Si el equipo la restableció o hubo otro cambio mientras tanto, la clave verificada ya no rige.
+    const cambiada = await tx`
+      update participantes set clave_hash = ${hash}
+      where id = ${participanteId} and clave_hash = ${anterior} returning id`;
+    if (cambiada.length === 0) return { ok: false, error: "actual_incorrecta" };
+    await tx`delete from intentos_acceso where correo = ${cuenta}`;
     await tx`delete from sesiones where participante_id = ${participanteId}`;
     return { ok: true, token: await abrirSesion(tx, participanteId) };
   });

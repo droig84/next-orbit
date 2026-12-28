@@ -1,7 +1,7 @@
 import { db } from "@/lib/db";
 import { type EstadoModulo, leerEstacion, leerRanking } from "@/lib/estacion";
-import { exigirSesion } from "@/lib/sesion";
-import { formatearPuntos, textos } from "@/lib/textos";
+import { exigirSesion, interfaz } from "@/lib/sesion";
+import { formatearPuntos } from "@/lib/textos";
 import { Cabecera } from "./cabecera";
 import { MapaEstacion } from "./mapa/mapa";
 
@@ -17,6 +17,7 @@ export default async function Estacion({ searchParams }: PageProps<"/">) {
   const propio = ranking.find((puesto) => puesto.inscripcionId === sesion.inscripcionId);
   const encendidos = modulos.filter((modulo) => modulo.estado === "encendido").length;
   const celebrar = bienvenida !== undefined && encendidos > 0;
+  const { idioma, t: textos } = await interfaz();
   const t = textos.estacion;
 
   return (
@@ -33,7 +34,7 @@ export default async function Estacion({ searchParams }: PageProps<"/">) {
           <dl className="resumen">
             <div>
               <dt>{t.puntos}</dt>
-              <dd>{formatearPuntos(propio.puntos)}</dd>
+              <dd>{formatearPuntos(propio.puntos, idioma)}</dd>
             </div>
             <div>
               <dt>{t.puesto}</dt>

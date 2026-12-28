@@ -4,7 +4,7 @@ import { migrar } from "@/lib/migraciones";
 import { guardarParticipantes } from "@/lib/participantes";
 
 export const CLAVE_INICIAL = "inicial-de-prueba";
-export const CLAVE_PROPIA = "mi-clave-propia";
+export const CLAVE_PROPIA = "mi-clave-propia-1";
 
 export function conectarPrueba(): Sql {
   const url = process.env.TEST_DATABASE_URL ?? "postgres://orbit:orbit@localhost:5432/next_orbit_test";

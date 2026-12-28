@@ -5,7 +5,7 @@ import { variable } from "../lib/entorno";
 import { guardarParticipantes } from "../lib/participantes";
 
 const MODULOS = 14;
-const CLAVE_DEMO = "orbita-demo";
+const CLAVE_DEMO = "orbita-demo-1";
 const personas = [
   { correo: "ana@example.com", nombre: "Ana Demo", pais: "Chile", telefono: null },
   { correo: "bruno@example.com", nombre: "Bruno Demo", pais: "Brasil", telefono: null },

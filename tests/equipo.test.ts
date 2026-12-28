@@ -4,7 +4,7 @@ import { crearEdicion } from "@/lib/ediciones";
 import { cerrarSesionEquipo, guardarCuentaEquipo, ingresarEquipo, leerSesionEquipo } from "@/lib/equipo";
 import { agregarParticipante } from "@/lib/participantes";
 import { filtrar, generarCsv, leerTripulacion, resumir } from "@/lib/tripulacion";
-import { activar, agregar, CLAVE_INICIAL, conectarPrueba, entrar, reiniciar, vaciar } from "./base";
+import { activar, agregar, CLAVE_INICIAL, CLAVE_PROPIA, conectarPrueba, entrar, reiniciar, vaciar } from "./base";
 
 const sql = conectarPrueba();
 const correo = "mar@example.com";
@@ -40,7 +40,7 @@ describe("cuentas del equipo", () => {
     await agregar(sql, correo);
     await activar(sql, correo);
     const error = { ok: false, error: "credenciales" };
-    expect(await ingresarEquipo(sql, { correo, clave: "mi-clave-propia" })).toEqual(error);
+    expect(await ingresarEquipo(sql, { correo, clave: CLAVE_PROPIA })).toEqual(error);
     expect(await ingresarEquipo(sql, { correo, clave: CLAVE_INICIAL })).toEqual(error);
   });
 

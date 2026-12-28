@@ -1,6 +1,7 @@
 import type { Sql } from "postgres";
 import { parse } from "csv-parse/sync";
 import { normalizarCorreo } from "./acceso";
+import type { Idioma } from "./idiomas";
 
 export type DatosParticipante = {
   correo: string;
@@ -93,4 +94,17 @@ export async function agregarParticipante(
   const persona = { correo, nombre, pais: datos.pais.trim() || null, telefono: datos.telefono.trim() || null };
   await guardarParticipantes(sql, [persona], { altaManual: true });
   return null;
+}
+
+export async function leerPerfil(
+  sql: Sql,
+  participanteId: string,
+): Promise<{ nombre: string; correo: string; pais: string | null }> {
+  const [persona] = await sql<{ nombre: string; correo: string; pais: string | null }[]>`
+    select nombre, correo, pais from participantes where id = ${participanteId}`;
+  return persona!;
+}
+
+export async function guardarIdioma(sql: Sql, participanteId: string, idioma: Idioma): Promise<void> {
+  await sql`update participantes set idioma = ${idioma} where id = ${participanteId}`;
 }
