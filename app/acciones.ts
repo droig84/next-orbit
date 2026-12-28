@@ -4,15 +4,11 @@ import { redirect } from "next/navigation";
 import { cerrarSesion, crearClave, ingresar } from "@/lib/acceso";
 import { db } from "@/lib/db";
 import { variable } from "@/lib/entorno";
+import { campo } from "@/lib/formularios";
 import { borrarToken, guardarToken, leerToken, sesionActual } from "@/lib/sesion";
 import { textos } from "@/lib/textos";
 
 export type EstadoFormulario = { error?: string; correo?: string };
-
-function campo(formulario: FormData, nombre: string): string {
-  const valor = formulario.get(nombre);
-  return typeof valor === "string" ? valor : "";
-}
 
 export async function accionIngresar(_: EstadoFormulario, formulario: FormData): Promise<EstadoFormulario> {
   const correo = campo(formulario, "correo");

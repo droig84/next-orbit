@@ -26,6 +26,14 @@ export async function verificarClave(clave: string, hash: string): Promise<boole
   return timingSafeEqual(derivada, Buffer.from(esperada, "base64"));
 }
 
+let senuelo: Promise<string> | undefined;
+
+/** Sin hash, compara contra uno falso: un correo desconocido tarda lo mismo que uno registrado. */
+export async function verificarClaveOSenuelo(clave: string, hash: string | undefined): Promise<boolean> {
+  const valida = await verificarClave(clave, hash ?? (await (senuelo ??= cifrarClave(nuevoToken()))));
+  return valida && hash !== undefined;
+}
+
 export function sha256(valor: string): string {
   return createHash("sha256").update(valor).digest("hex");
 }

@@ -16,6 +16,7 @@
     "db:migrar": "tsx --env-file-if-exists=.env.local scripts/migrar.ts",
     "db:demo": "tsx --env-file-if-exists=.env.local scripts/demo.ts",
     "edicion:crear": "tsx --env-file-if-exists=.env.local scripts/crear-edicion.ts",
+    "equipo:cuenta": "tsx --env-file-if-exists=.env.local scripts/cuenta-equipo.ts",
     "participantes:importar": "tsx --env-file-if-exists=.env.local scripts/importar-participantes.ts",
     "participantes:restablecer": "tsx --env-file-if-exists=.env.local scripts/restablecer-clave.ts"
   },
